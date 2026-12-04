@@ -1,0 +1,440 @@
+/* The whole hero fits in the first screen on every device. Sizes follow the screen's
+   height as well as its width, and the script in Hero.jsx fine tunes them: it sets
+   --fit (a gentle scale for the text) and --visual-h (the room left for the photo) */
+.hero {
+  --hero-progress: 0;
+  --fit: 1;
+  /* The smallest each piece may get while fitting */
+  --title-min: 2.1rem;
+  --title-min-ar: 2rem;
+  --role-min: 0.95rem;
+  --intro-min: 0.84rem;
+  --btn-min: 44px;
+  --hero-pt: calc(var(--header-h) + clamp(12px, 3svh, 32px));
+  --hero-pb: clamp(16px, 4svh, 48px);
+  --visual-h: min(calc(100svh - var(--hero-pt) - var(--hero-pb)), 780px);
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: var(--hero-pt);
+  padding-bottom: var(--hero-pb);
+  overflow: clip;
+}
+
+/* Soft blue light behind the 3D piece, with a faint dot grid */
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 52% at 72% 46%, var(--blue-soft), transparent 70%),
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 28px 28px;
+  mask-image: radial-gradient(80% 80% at 60% 45%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(80% 80% at 60% 45%, #000 30%, transparent 85%);
+}
+
+:root[dir='rtl'] .hero__glow {
+  background:
+    radial-gradient(42% 52% at 28% 46%, var(--blue-soft), transparent 70%),
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 28px 28px;
+}
+
+.hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.hero__copy {
+  display: grid;
+  gap: calc(clamp(14px, 2.6svh, 26px) * var(--fit));
+  justify-items: start;
+  transform: translateY(calc(var(--hero-progress) * -40px));
+  opacity: calc(1 - var(--hero-progress) * 1.1);
+}
+
+.hero__title {
+  display: grid;
+  font-size: max(var(--title-min), calc(clamp(3.4rem, min(9.2vw, 14svh), 8.4rem) * var(--fit)));
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+:lang(ar) .hero__title {
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-size: max(var(--title-min-ar), calc(clamp(3.2rem, min(8.6vw, 12svh), 7.6rem) * var(--fit)));
+}
+
+.hero__line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.06em;
+  overflow-clip-margin: 0.08em;
+}
+
+.hero__line > span {
+  display: inline-block;
+}
+
+/* Arabic dots below the line (the ي of دويدار) need room, or the line's clip cuts them */
+:lang(ar) .hero__line {
+  padding-bottom: 0.2em;
+  overflow-clip-margin: 0.12em;
+}
+
+.hero__line--outline > span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+  background: linear-gradient(90deg, var(--blue), var(--blue)) no-repeat 0 0 / 0 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-size 0.9s var(--ease), -webkit-text-stroke-color 0.4s var(--ease);
+}
+
+:root[dir='rtl'] .hero__line--outline > span {
+  background-position: 100% 0;
+}
+
+.hero__title:hover .hero__line--outline > span {
+  background-size: 100% 100%;
+  -webkit-text-stroke-color: var(--blue);
+}
+
+/* Arabic letters join and overlap, so a plain outline shows the seams inside the word
+   (between the ي and the د of دويدار, and where the ي's dots meet the د). Here the
+   outline is drawn first, at twice the width, and each letter is filled with the page
+   colour on top: only the outer edge of the whole word stays visible */
+:lang(ar) .hero__line--outline > span {
+  position: relative;
+  color: var(--bg);
+  background: none;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  transition: -webkit-text-stroke-color 0.4s var(--ease);
+}
+
+/* The same blue sweep as the English name, drawn as a solid copy of the word on top
+   and uncovered from the right edge, the way Arabic is read */
+:lang(ar) .hero__line--outline > span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--blue);
+  -webkit-text-stroke: 3px var(--blue);
+  paint-order: stroke fill;
+  clip-path: inset(-0.3em -0.2em -0.4em calc(100% + 0.2em));
+  transition: clip-path 0.9s var(--ease);
+  pointer-events: none;
+}
+
+:lang(ar) .hero__title:hover .hero__line--outline > span {
+  -webkit-text-stroke-color: var(--blue);
+}
+
+:lang(ar) .hero__title:hover .hero__line--outline > span::after {
+  clip-path: inset(-0.3em -0.2em -0.4em -0.2em);
+}
+
+.hero__role {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: max(var(--role-min), calc(clamp(1.1rem, 1.8vw, 1.4rem) * var(--fit)));
+  font-weight: 600;
+}
+
+.hero__role-rule {
+  width: 44px;
+  height: 2px;
+  background: var(--blue);
+  border-radius: 2px;
+}
+
+.hero__intro {
+  color: var(--ink-2);
+  font-size: max(var(--intro-min), calc(clamp(1rem, 1.3vw, 1.1rem) * var(--fit)));
+  line-height: 1.6;
+  max-width: 46ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: calc(8px * var(--fit));
+}
+
+.hero__actions .btn {
+  height: max(var(--btn-min), calc(clamp(50px, 7.4svh, 62px) * var(--fit)));
+  --btn-pad: max(18px, calc(32px * var(--fit)));
+  font-size: max(0.9rem, calc(1.08rem * var(--fit)));
+  gap: 12px;
+}
+
+.hero__actions .btn .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Ribbon visual ---------- */
+
+.hero__visual {
+  position: relative;
+  height: var(--visual-h);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  /* The portrait sizes to whichever is smaller, the column's width or its height */
+  container-type: size;
+}
+
+/* ---------- Portrait, with the languages floating around it ---------- */
+
+.portrait-wrap {
+  --size: min(88cqw, 88cqh, 560px);
+  /* The icons grow and shrink with the photo, so they never cover the face */
+  --icon: clamp(22px, calc(var(--size) * 0.12), 64px);
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* The photo itself stays clean; it is a little smaller than the circle the icons ride on */
+.portrait {
+  width: 78%;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #121418;
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.55);
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A faint circle the icons rest on */
+.orbit {
+  position: absolute;
+  inset: calc(var(--icon) / 2);
+  border-radius: 50%;
+  border: 1px dashed var(--line-strong);
+}
+
+/* Each icon sits at its own angle on the circle */
+.orbit__item {
+  --angle: calc(360deg / var(--n) * var(--i) - 90deg);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--icon);
+  height: var(--icon);
+  margin: calc(var(--icon) / -2);
+  transform: rotate(var(--angle)) translateX(calc(var(--size) / 2 - var(--icon) / 2)) rotate(calc(var(--angle) * -1));
+}
+
+.orbit__item .skill-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--tint) 14%, var(--bg-raised));
+  box-shadow: var(--shadow);
+}
+
+.orbit__item .skill-icon svg {
+  width: 54%;
+  height: 54%;
+}
+
+/* ---------- Entrance ----------
+   The name rises out of its lines and comes into focus, then the role, introduction
+   and buttons follow. Only movement, fading and a light blur are animated, which the
+   browser draws smoothly. The photo simply appears, with its icons
+   floating as before. Each part only holds its starting state before it plays, so
+   nothing stays locked once the opening is over */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__line > span {
+    animation: name-in 1.25s var(--ease) backwards;
+  }
+
+  .hero__line:nth-child(2) > span {
+    animation-delay: 0.12s;
+  }
+
+  .hero__role {
+    animation: rise 0.9s var(--ease) 0.4s backwards;
+  }
+
+  .hero__role-rule {
+    transform-origin: 0 50%;
+    animation: rule-grow 0.9s var(--ease) 0.5s backwards;
+  }
+
+  :root[dir='rtl'] .hero__role-rule {
+    transform-origin: 100% 50%;
+  }
+
+  /* The introduction is uncovered in the reading direction, as if being written */
+  .hero__intro {
+    mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+    -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+    mask-size: 250% 100%;
+    -webkit-mask-size: 250% 100%;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: 0 0;
+    -webkit-mask-position: 0 0;
+    animation: write-in 1.5s var(--ease) 0.6s backwards;
+  }
+
+  :root[dir='rtl'] .hero__intro {
+    mask-image: linear-gradient(270deg, #000 42%, transparent 58%);
+    -webkit-mask-image: linear-gradient(270deg, #000 42%, transparent 58%);
+    mask-position: 100% 0;
+    -webkit-mask-position: 100% 0;
+    animation-name: write-in-rtl;
+  }
+
+  .hero__actions .btn {
+    animation: spring-in 0.85s cubic-bezier(0.34, 1.3, 0.64, 1) 0.95s backwards;
+  }
+
+  .hero__actions .btn:nth-child(2) {
+    animation-delay: 1.07s;
+  }
+
+  /* Each icon floats gently on its own rhythm; none of them travel around the photo */
+  .orbit__item .skill-icon {
+    animation: icon-float 5.5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.1s);
+  }
+}
+
+@keyframes name-in {
+  from {
+    translate: 0 105%;
+    filter: blur(6px);
+  }
+}
+
+@keyframes rule-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes write-in {
+  from {
+    mask-position: 100% 0;
+    -webkit-mask-position: 100% 0;
+  }
+}
+
+@keyframes write-in-rtl {
+  from {
+    mask-position: 0 0;
+    -webkit-mask-position: 0 0;
+  }
+}
+
+@keyframes spring-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+    translate: 0 12px;
+  }
+}
+
+
+@keyframes icon-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ---------- Smaller screens ---------- */
+
+/* Very short screens (small phones, phones turned sideways) allow a little smaller */
+@media (max-height: 600px) {
+  .hero {
+    --hero-pt: calc(var(--header-h) + 6px);
+    --hero-pb: 10px;
+    --title-min: 1.8rem;
+    --title-min-ar: 1.7rem;
+    --role-min: 0.88rem;
+    --intro-min: 0.78rem;
+    --btn-min: 40px;
+  }
+}
+
+/* Stacked: the photo above, the words below, both inside the first screen */
+@media (max-width: 960px) {
+  .hero {
+    --visual-h: clamp(130px, 34svh, 460px);
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: clamp(8px, 2svh, 20px);
+  }
+
+  .hero__visual {
+    order: -1;
+    margin-inline: auto;
+    max-width: 620px;
+  }
+
+  .hero__glow {
+    background:
+      radial-gradient(60% 34% at 50% 26%, var(--blue-soft), transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 28px 28px;
+  }
+
+  :root[dir='rtl'] .hero__glow {
+    background:
+      radial-gradient(60% 34% at 50% 26%, var(--blue-soft), transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 28px 28px;
+  }
+}
+
+/* Phones: both buttons share one row, so the photo keeps more room */
+@media (max-width: 560px) {
+  .hero__actions {
+    justify-self: stretch;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .hero__actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    --btn-pad: 16px;
+    gap: 8px;
+    white-space: nowrap;
+  }
+}
+

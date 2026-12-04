@@ -1,0 +1,497 @@
+/* ---------- Toolkit band under the hero: one skill at a time, large ---------- */
+
+.toolkit {
+  position: relative;
+  padding-block: clamp(44px, 6vw, 84px);
+  border-block: 1px solid var(--line);
+  overflow: clip;
+}
+
+/* A soft blue light behind the stage */
+.toolkit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(42% 70% at 22% 55%, var(--blue-soft), transparent 70%);
+}
+
+:root[dir='rtl'] .toolkit::before {
+  background: radial-gradient(42% 70% at 78% 55%, var(--blue-soft), transparent 70%);
+}
+
+.toolkit__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(14px, 2vw, 22px);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.toolkit__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:lang(ar) .toolkit__label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.toolkit__label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.toolkit__count {
+  font-family: var(--font-en);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.toolkit__count b {
+  color: var(--ink);
+}
+
+/* The stage: the skill on one side and what it is for on the other */
+.toolkit__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+/* The leaving and the arriving skill share one place. Its width sets the size of the
+   name, so long names shrink to stay on one line */
+.toolkit__show {
+  display: grid;
+  align-items: center;
+  min-height: clamp(2.6rem, 7.4vw, 6.6rem);
+  container-type: inline-size;
+}
+
+.toolkit__desc {
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--line-strong);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.toolkit__slide {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  min-width: 0;
+  font-size: clamp(2rem, calc(100cqi / (var(--len) * 0.6 + 1.5)), 5.6rem);
+  line-height: 1.08;
+  perspective: 700px;
+}
+
+.toolkit__logo {
+  flex: none;
+  display: grid;
+}
+
+.toolkit__logo .skill-icon {
+  width: 1.12em;
+  height: 1.12em;
+  border-radius: 0.28em;
+  background: color-mix(in srgb, var(--tint) 16%, var(--bg));
+  box-shadow: 0 0.2em 0.6em -0.25em color-mix(in srgb, var(--tint) 55%, transparent);
+}
+
+.toolkit__word {
+  min-width: 0;
+  font-family: var(--font-en);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.toolkit__word:lang(ar) {
+  font-family: var(--font-ar);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* A thin line that fills while a skill is showing */
+.toolkit__track {
+  display: block;
+  height: 2px;
+  margin-block: clamp(18px, 2.6vw, 28px);
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.toolkit__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+:root[dir='rtl'] .toolkit__bar {
+  transform-origin: 100% 50%;
+}
+
+/* Every skill as a small logo; the one on stage stands out */
+.toolkit__pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolkit__pip {
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  opacity: 0.45;
+  filter: grayscale(0.7);
+  transition:
+    opacity var(--medium) var(--ease),
+    filter var(--medium) var(--ease),
+    scale var(--medium) var(--ease),
+    box-shadow var(--medium) var(--ease);
+}
+
+.toolkit__pip .skill-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+@media (hover: hover) {
+  .toolkit__pip:hover {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.toolkit__pip[aria-current='true'] {
+  opacity: 1;
+  filter: none;
+  scale: 1.08;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue);
+}
+
+.toolkit__pip:focus-visible {
+  opacity: 1;
+  filter: none;
+}
+
+@media (max-width: 900px) {
+  .toolkit__stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolkit__desc {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .toolkit__show {
+    /* Room for a long name on two lines, so the band never jumps */
+    min-height: 4.6rem;
+  }
+
+  .toolkit__pips {
+    gap: 6px;
+  }
+
+  .toolkit__pip .skill-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+}
+
+/* The motion: the leaving skill lifts away blurred, the next rises in, its logo flips
+   round and its name fills with ink from blue. Only once the band is on screen */
+@media (prefers-reduced-motion: no-preference) {
+  .toolkit__slide {
+    animation: toolkit-in 0.85s var(--ease) backwards;
+  }
+
+  .toolkit__slide.is-out {
+    animation: toolkit-out 0.55s var(--ease) forwards;
+  }
+
+  .toolkit__logo {
+    animation: toolkit-flip 0.95s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+  }
+
+  .toolkit__slide.is-out .toolkit__logo {
+    animation: none;
+  }
+
+  .toolkit__slide:not(.is-out) .toolkit__word {
+    background: linear-gradient(90deg, var(--ink) 0 50%, var(--blue) 50% 100%) 0 0 / 200% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: toolkit-ink 1.1s var(--ease) 0.2s backwards;
+  }
+
+  :root[dir='rtl'] .toolkit__slide:not(.is-out) .toolkit__word {
+    background-image: linear-gradient(270deg, var(--ink) 0 50%, var(--blue) 50% 100%);
+    background-position: 100% 0;
+    animation-name: toolkit-ink-rtl;
+  }
+
+  .toolkit__desc {
+    animation: toolkit-desc 0.8s var(--ease) 0.25s backwards;
+  }
+
+  .toolkit__bar {
+    animation: toolkit-fill 3.4s linear both;
+  }
+
+  .toolkit__bar[data-run='off'],
+  .toolkit:not(.is-visible) .toolkit__bar,
+  .toolkit:not(.is-visible) .toolkit__slide,
+  .toolkit:not(.is-visible) .toolkit__logo,
+  .toolkit:not(.is-visible) .toolkit__word,
+  .toolkit:not(.is-visible) .toolkit__desc {
+    animation-play-state: paused;
+  }
+
+  /* The band itself arrives without sliding; its logos pop in one after another */
+  .toolkit[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .toolkit__top,
+  .toolkit__stage {
+    opacity: 0;
+    translate: 0 16px;
+    transition:
+      opacity 0.8s var(--ease),
+      translate 0.8s var(--ease);
+  }
+
+  .toolkit__track {
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition: scale 1.2s var(--ease) 0.15s;
+  }
+
+  :root[dir='rtl'] .toolkit__track {
+    transform-origin: 100% 50%;
+  }
+
+  .toolkit__pips li {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.5s var(--ease),
+      translate 0.6s cubic-bezier(0.34, 1.3, 0.64, 1);
+    transition-delay: calc(0.25s + var(--i, 0) * 35ms);
+  }
+
+  .toolkit.is-visible .toolkit__top,
+  .toolkit.is-visible .toolkit__stage,
+  .toolkit.is-visible .toolkit__pips li {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .toolkit.is-visible .toolkit__track {
+    scale: 1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolkit__track {
+    display: none;
+  }
+
+  .toolkit__slide.is-out {
+    display: none;
+  }
+}
+
+@keyframes toolkit-in {
+  from {
+    opacity: 0;
+    translate: 0 42%;
+    filter: blur(10px);
+  }
+}
+
+@keyframes toolkit-out {
+  to {
+    opacity: 0;
+    translate: 0 -42%;
+    filter: blur(10px);
+  }
+}
+
+@keyframes toolkit-flip {
+  from {
+    rotate: y -110deg;
+    scale: 0.6;
+  }
+}
+
+@keyframes toolkit-ink {
+  from {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes toolkit-ink-rtl {
+  from {
+    background-position: 0 0;
+  }
+}
+
+@keyframes toolkit-desc {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes toolkit-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Skills: the chips open a short note ---------- */
+
+.skill-card__body {
+  min-width: 0;
+}
+
+.skill-tile {
+  padding: 0;
+}
+
+:root[dir='rtl'] .skill-tile {
+  padding: 0;
+}
+
+.skill-tile__btn {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  padding: 8px 14px 8px 8px;
+  border-radius: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+
+:root[dir='rtl'] .skill-tile__btn {
+  padding: 8px 8px 8px 14px;
+}
+
+.skill-tile__btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.skill-tile:has([aria-expanded='true']) {
+  background: color-mix(in srgb, var(--blue) 12%, var(--bg-soft));
+  border-color: var(--blue);
+}
+
+.skill-tile:active .skill-icon {
+  scale: 0.92;
+}
+
+.skill-tile .skill-icon {
+  transition: scale var(--fast, 0.2s) var(--ease);
+}
+
+/* The note: a small card with an arrow pointing at its chip */
+.skill-note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  translate: var(--x, 0) var(--y, 0);
+  text-align: start;
+}
+
+.skill-note::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow, 50%) - 7px);
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-radius: 3px;
+  rotate: 45deg;
+}
+
+.skill-note[data-side='top'] {
+  transform-origin: var(--arrow, 50%) 100%;
+}
+
+.skill-note[data-side='bottom'] {
+  transform-origin: var(--arrow, 50%) 0;
+}
+
+.skill-note[data-side='top']::after {
+  bottom: -6px;
+}
+
+.skill-note[data-side='bottom']::after {
+  top: -6px;
+}
+
+.skill-note__name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--blue) 70%, var(--bg));
+}
+
+.skill-note__text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-note {
+    animation: note-in 0.42s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}

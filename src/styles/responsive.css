@@ -1,0 +1,74 @@
+/* Screen size and orientation. Everything else is fluid; these steps handle the ends:
+   very large screens grow the whole design so it never feels empty, landscape
+   phones get a side by side hero so nothing is cramped */
+
+/* ---------- Large screens: scale type and content width together ---------- */
+
+@media (min-width: 1680px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 2400px) {
+  html {
+    font-size: 131.25%;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 162.5%;
+  }
+}
+
+/* ---------- Landscape phones and short screens ---------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero {
+    --visual-h: calc(100svh - var(--hero-pt) - var(--hero-pb));
+  }
+
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 24px;
+  }
+
+  .hero__visual {
+    order: 0;
+  }
+
+  /* Sideways phones: the words get most of the width so they need fewer lines */
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.6fr);
+  }
+
+  .section {
+    padding-block: 72px;
+  }
+
+  .showcase__stage,
+  .project-hero__grid {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  }
+
+  .showcase__visual,
+  .project-hero__visual {
+    order: 0;
+  }
+
+}
+
+/* ---------- Small phones ---------- */
+
+@media (max-width: 380px) {
+  .section-title {
+    font-size: 1.9rem;
+  }
+}

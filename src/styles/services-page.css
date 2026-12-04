@@ -1,0 +1,324 @@
+/* ---------- Services: a numbered list beside a code editor ----------
+   The editor keeps its dark look in both themes, like a real one */
+
+.services__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+/* The list of services: large numbered rows, the chosen one opens its description */
+.svc-index {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.svc-tab {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  width: 100%;
+  padding-block: 22px;
+  padding-inline: 18px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  color: var(--ink-3);
+  transition: color var(--medium) var(--ease);
+}
+
+/* A blue bar along the reading edge of the chosen service, growing from its middle */
+.svc-tab::before {
+  content: '';
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--blue);
+  transform: scaleY(0);
+  transition: transform var(--medium) var(--ease);
+}
+
+.svc-tab[aria-selected='true']::before {
+  transform: scaleY(1);
+}
+
+/* With a mouse, the title slides a little towards the reading side */
+.svc-tab__title {
+  transition: translate var(--medium) var(--ease);
+}
+
+@media (hover: hover) {
+  .svc-tab:hover {
+    color: var(--ink);
+  }
+
+  .svc-tab[aria-selected='false']:hover .svc-tab__title {
+    translate: 6px 0;
+  }
+
+  :root[dir='rtl'] .svc-tab[aria-selected='false']:hover .svc-tab__title {
+    translate: -6px 0;
+  }
+}
+
+.svc-tab:focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.svc-tab[aria-selected='true'] {
+  color: var(--ink);
+}
+
+.svc-tab__num {
+  flex: none;
+  min-width: 2.4em;
+  padding-top: 0.35em;
+  font-family: var(--font-en);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  transition: color var(--medium) var(--ease);
+}
+
+.svc-tab[aria-selected='true'] .svc-tab__num {
+  color: var(--blue);
+}
+
+.svc-tab__text {
+  display: grid;
+  min-width: 0;
+}
+
+.svc-tab__title {
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The description opens smoothly: its row grows from nothing to its own height */
+.svc-tab__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--medium) var(--ease);
+}
+
+.svc-tab__body > span {
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity var(--medium) var(--ease), padding var(--medium) var(--ease);
+}
+
+.svc-tab[aria-selected='true'] .svc-tab__body {
+  grid-template-rows: 1fr;
+}
+
+.svc-tab[aria-selected='true'] .svc-tab__body > span {
+  padding-top: 8px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-tab__body,
+  .svc-tab__body > span,
+  .svc-tab::before,
+  .svc-tab__title {
+    transition: none;
+  }
+}
+
+/* The editor */
+.editor {
+  --ed-bg: #0b0f16;
+  --ed-panel: #0f141d;
+  --ed-line: rgba(255, 255, 255, 0.07);
+  --ed-ink: #e6edf3;
+  --ed-dim: #7d8590;
+  min-width: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--ed-bg);
+  border: 1px solid var(--ed-line);
+  box-shadow: var(--shadow-lift);
+  color: var(--ed-ink);
+}
+
+/* The open file's path, and which of the services it is */
+.editor__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  background: var(--ed-panel);
+  border-bottom: 1px solid var(--ed-line);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.82rem;
+}
+
+.editor__path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ed-dim);
+}
+
+.editor__sep {
+  opacity: 0.5;
+}
+
+.editor__file {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(77, 124, 255, 0.16);
+  color: #9cb8ff;
+}
+
+.editor__count {
+  flex: none;
+  color: var(--ed-dim);
+  letter-spacing: 0.04em;
+}
+
+.code {
+  padding: 18px 0 22px;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: clamp(0.84rem, 1.1vw, 0.98rem);
+  line-height: 2;
+  min-height: 340px;
+}
+
+.code__line {
+  display: flex;
+  white-space: pre;
+}
+
+/* The line with the caret is the one being written */
+.code__line:last-child {
+  background: rgba(77, 124, 255, 0.08);
+  box-shadow: inset 2px 0 0 #4d7cff;
+}
+
+.code__line:last-child .code__num {
+  color: var(--ed-ink);
+}
+
+.code__num {
+  flex: none;
+  width: 3.4em;
+  padding-inline-end: 1.2em;
+  text-align: end;
+  color: #484f58;
+  user-select: none;
+}
+
+/* Long lines wrap and keep their indentation, like an editor with word wrap on */
+.code__text {
+  padding-inline-end: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Arabic text inside the code keeps the site's Arabic face */
+.code [lang='ar'] {
+  font-family: var(--font-ar);
+}
+
+.tok-key {
+  color: #ff7b72;
+}
+
+.tok-name {
+  color: #d2a8ff;
+}
+
+.tok-prop {
+  color: #79c0ff;
+}
+
+.tok-str {
+  color: #a5d6ff;
+}
+
+.tok-link {
+  text-decoration: underline;
+  text-decoration-color: rgba(165, 214, 255, 0.4);
+  text-underline-offset: 3px;
+}
+
+.tok-link:hover {
+  color: #ffffff;
+  text-decoration-color: currentColor;
+}
+
+/* A blue status bar along the bottom */
+.editor__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 16px;
+  background: #4d7cff;
+  color: #ffffff;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.74rem;
+}
+
+.editor__status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.editor__status-end {
+  display: flex;
+  gap: 18px;
+  opacity: 0.9;
+}
+
+.services-page__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(36px, 5vw, 56px);
+}
+
+/* ---------- Smaller screens: the list sits above the editor ---------- */
+
+@media (max-width: 960px) {
+  .services__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .svc-tab {
+    padding-block: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .code {
+    min-height: 0;
+    font-size: 0.78rem;
+  }
+
+  .editor__status-end span:first-child {
+    display: none;
+  }
+}

@@ -1,0 +1,533 @@
+/* ---------- About ---------- */
+
+.about {
+  border-top: 1px solid var(--line);
+}
+
+/* The photo on one side, Ahmad's own words on the other */
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(48px, 8vw, 120px);
+  align-items: center;
+}
+
+/* His photo as a print lying on two more, each turned a little; they fan out on hover */
+.print {
+  margin: 0;
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+  display: grid;
+  gap: 36px;
+}
+
+.print__stack {
+  position: relative;
+  isolation: isolate;
+}
+
+.print__stack::before,
+.print__stack::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
+  transition: rotate var(--slow) var(--ease), translate var(--slow) var(--ease);
+}
+
+.print__stack::before {
+  background: var(--blue);
+  opacity: 0.9;
+  rotate: -5deg;
+  translate: -6px 6px;
+}
+
+.print__stack::after {
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  rotate: 3.5deg;
+  translate: 8px 4px;
+}
+
+.print:hover .print__stack::before {
+  rotate: -8deg;
+  translate: -14px 10px;
+}
+
+.print:hover .print__stack::after {
+  rotate: 6deg;
+  translate: 16px 6px;
+}
+
+/* The whole photo, as it was taken, on a ground of its own dark colour, with a thin
+   white border like a printed photo */
+.print__photo {
+  aspect-ratio: 1360 / 1400;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #080605;
+  border: 6px solid #f4f6fa;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='dark'] .print__photo {
+  border-color: #1a1d24;
+}
+
+.print__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.print__caption {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.print__name {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.print__role {
+  font-size: 0.88rem;
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print__stack::before,
+  .print__stack::after {
+    transition: none;
+  }
+}
+
+.about .section-head {
+  margin-bottom: clamp(20px, 3vw, 28px);
+}
+
+.about__body {
+  display: grid;
+  gap: 18px;
+  font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+  color: var(--ink-2);
+}
+
+.about__body > p:first-child {
+  color: var(--ink);
+}
+
+/* The numbers in a plain row, divided by thin rules */
+.about__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(28px, 4vw, 40px);
+  padding-top: clamp(20px, 3vw, 28px);
+  border-top: 1px solid var(--line);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-inline: 20px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.stat:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.stat__value {
+  font-family: var(--font-en);
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.stat__label {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .print {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stat {
+    padding-inline: 12px;
+  }
+
+  .stat__label {
+    font-size: 0.76rem;
+  }
+}
+
+/* ---------- Skills ---------- */
+
+.skills {
+  background: var(--bg-soft);
+  /* Rows slide in from the sides as they scroll into view; they never widen the page */
+  overflow-x: clip;
+}
+
+.skills__grid {
+  display: grid;
+  gap: 14px;
+}
+
+/* Each group is a row: its heading on one side, its skills beside it */
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.32fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(20px, 2.4vw, 28px) clamp(20px, 3vw, 36px);
+  border-radius: var(--radius-l);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+}
+
+.skill-card__head {
+  display: grid;
+  gap: 8px;
+}
+
+.skill-card__index {
+  font-family: var(--font-en);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0.1em;
+  justify-self: start;
+}
+
+.skill-card__title {
+  font-size: 1.3rem;
+}
+
+.skill-card__note {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+/* Each skill as a chip: its icon beside its name */
+.skill-card__list {
+  display: grid;
+  /* Equal columns, so the chips line up from one group to the next */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.skill-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid transparent;
+  transition: background-color var(--medium) var(--ease), border-color var(--medium) var(--ease);
+}
+
+:root[dir='rtl'] .skill-tile {
+  padding: 8px 8px 8px 14px;
+}
+
+.skill-tile:hover {
+  background: color-mix(in srgb, var(--tile-tint, var(--blue)) 8%, var(--bg-soft));
+  border-color: var(--line-strong);
+}
+
+.skill-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 22%, transparent);
+}
+
+.skill-icon svg {
+  width: 56%;
+  height: 56%;
+}
+
+.skill-tile__name {
+  min-width: 0;
+  font-family: var(--font-en);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+:lang(ar) .skill-tile__name {
+  font-family: var(--font-ar);
+}
+
+@media (max-width: 1100px) {
+  .skill-card__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .skill-card {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .skill-card__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tile {
+    min-height: 54px;
+    gap: 10px;
+  }
+
+  .skill-tile .skill-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .skill-tile__name {
+    font-size: 0.82rem;
+  }
+}
+
+/* ---------- Contact: white in light mode, black in dark mode ---------- */
+
+.contact {
+  --c-bg: #ffffff;
+  --c-ink: #0a0b0d;
+  --c-line: rgba(10, 11, 13, 0.1);
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+
+:root[data-theme='dark'] .contact {
+  --c-bg: #000000;
+  --c-ink: #f4f6fa;
+  --c-line: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .contact {
+    --c-bg: #000000;
+    --c-ink: #f4f6fa;
+    --c-line: rgba(255, 255, 255, 0.1);
+  }
+}
+
+
+/* The heading on one side, the links stacked on the other. One family of corners:
+   24px for the panel, 16px for each link, round for the icons inside them */
+.contact__panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  padding: clamp(28px, 5vw, 64px);
+  border-radius: 24px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  border: 1px solid var(--c-line);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.contact__panel .section-head {
+  margin-bottom: 0;
+}
+
+/* A blue light rising from the panel's lower corner. The layer is larger than the panel
+   on every side, so its slow drift never brings an edge into view */
+.contact__panel::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background:
+    radial-gradient(50% 75% at 10% 90%, var(--blue-glow), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ink) 14%, transparent) 1px, transparent 0) 0 0 / 22px 22px;
+  mask-image: linear-gradient(30deg, #000, transparent 65%);
+  -webkit-mask-image: linear-gradient(30deg, #000, transparent 65%);
+}
+
+:root[dir='rtl'] .contact__panel::before {
+  background:
+    radial-gradient(50% 75% at 90% 90%, var(--blue-glow), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ink) 14%, transparent) 1px, transparent 0) 0 0 / 22px 22px;
+  mask-image: linear-gradient(-30deg, #000, transparent 65%);
+  -webkit-mask-image: linear-gradient(-30deg, #000, transparent 65%);
+}
+
+.contact .eyebrow,
+.contact .section-lead {
+  color: color-mix(in srgb, var(--c-ink) 70%, var(--c-bg));
+}
+
+.contact__list {
+  display: grid;
+  gap: 10px;
+}
+
+/* Each link is a row; blue sweeps in from the reading side on hover */
+.contact-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 14px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 12%, transparent);
+  background:
+    linear-gradient(var(--blue), var(--blue)) no-repeat 0 0 / 0% 100%,
+    color-mix(in srgb, var(--c-ink) 3%, var(--c-bg));
+  transition: background-size 0.55s var(--ease), border-color var(--medium) var(--ease), color var(--medium) var(--ease);
+}
+
+:root[dir='rtl'] .contact-link {
+  background-position: 100% 0, 0 0;
+}
+
+.contact-link__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+  transition: background-color var(--medium) var(--ease), color var(--medium) var(--ease);
+}
+
+.contact-link__icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.contact-link__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-link__label {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.contact-link__note {
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--c-ink) 62%, var(--c-bg));
+  transition: color var(--medium) var(--ease);
+}
+
+.contact-link__handle {
+  font-family: var(--font-en);
+  font-size: 0.86rem;
+  color: color-mix(in srgb, var(--c-ink) 62%, var(--c-bg));
+  transition: color var(--medium) var(--ease);
+}
+
+/* The arrow sits in its own circle and turns to point ahead on hover */
+.contact-link__go {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 16%, transparent);
+  transition: background-color var(--medium) var(--ease), border-color var(--medium) var(--ease), color var(--medium) var(--ease);
+}
+
+.contact-link__arrow {
+  width: 16px;
+  height: 16px;
+  transition: rotate var(--medium) var(--ease);
+}
+
+:root[dir='rtl'] .contact-link__arrow {
+  transform: scaleX(-1);
+}
+
+.contact-link:hover {
+  background-size: 100% 100%, auto;
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.contact-link:hover .contact-link__note,
+.contact-link:hover .contact-link__handle {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.contact-link:hover .contact-link__icon {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.contact-link:hover .contact-link__go {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--blue);
+}
+
+.contact-link:hover .contact-link__arrow {
+  rotate: 45deg;
+}
+
+:root[dir='rtl'] .contact-link:hover .contact-link__arrow {
+  rotate: -45deg;
+}
+
+@media (max-width: 960px) {
+  .contact__panel {
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact__panel {
+    border-radius: 18px;
+  }
+
+  .contact-link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 12px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  .contact-link__icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .contact-link__handle {
+    display: none;
+  }
+}

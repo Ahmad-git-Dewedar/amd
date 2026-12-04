@@ -1,0 +1,396 @@
+/* ---------- Motion: clicks, page changes, reading progress and richer reveals ----------
+   Everything here is off when the visitor prefers reduced motion */
+
+/* Ripple where a button or link is pressed */
+.ripple-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  animation: ripple 0.6s var(--ease) forwards;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.btn,
+.round-btn,
+.dock__link,
+.chip-btn,
+.icon-btn,
+.showcase__tab,
+.contact-link,
+.pager-link,
+.back-link,
+.footer__top {
+  position: relative;
+}
+
+/* Keep the content above the ripple */
+.btn > :not(.ripple-layer),
+.dock__link > :not(.ripple-layer, .dock__tip),
+.showcase__tab > :not(.ripple-layer),
+.contact-link > :not(.ripple-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A small press on everything clickable */
+  .btn:active,
+  .round-btn:active:not(:disabled),
+  .chip-btn:active,
+  .icon-btn:active,
+  .showcase__tab:active,
+  .contact-link:active,
+  .pager-link:active {
+    transform: scale(0.96);
+    transition-duration: 0.1s;
+  }
+
+  /* Reading progress: a thin blue line under the header */
+  @supports (animation-timeline: scroll()) {
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), #59d0ff);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    :root[dir='rtl'] .header::after {
+      transform-origin: 100% 50%;
+    }
+  }
+
+  /* Section titles: each word rises out of its own line, one after another, and stays
+     upright throughout. The heading itself stays in view for the observer that reveals it */
+  .section-title[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-title .word {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    padding-bottom: 0.08em;
+    vertical-align: top;
+  }
+
+  :lang(ar) .section-title .word {
+    padding-bottom: 0.18em;
+    overflow-clip-margin: 0.2em;
+  }
+
+  .section-title .word__in {
+    display: inline-block;
+    translate: 0 110%;
+    transition: translate 0.95s var(--ease);
+    transition-delay: calc(0.08s + var(--w, 0) * 0.07s);
+  }
+
+  .section-title.is-visible .word__in {
+    translate: 0 0;
+  }
+
+  /* Tiles pop in one after another */
+  [data-reveal='pop'] {
+    transform: translateY(14px) scale(0.92);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.7s cubic-bezier(0.34, 1.3, 0.64, 1);
+    transition-delay: calc(var(--d, 0) * 60ms);
+  }
+
+  /* A line that draws itself across */
+  [data-reveal='draw'] {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 1.4s var(--ease);
+  }
+
+  :root[dir='rtl'] [data-reveal='draw'] {
+    transform-origin: 100% 50%;
+  }
+
+  [data-reveal='draw'].is-visible {
+    transform: scaleX(1);
+  }
+
+  /* Lines of code arrive one after another, with a blinking caret at the end */
+  .code .code__line {
+    animation: code-line 0.45s var(--ease) both;
+    animation-delay: calc(var(--n, 0) * 45ms);
+  }
+
+  .code__caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.15em;
+    margin-inline-start: 4px;
+    vertical-align: -0.2em;
+    background: #79c0ff;
+    animation: caret 1.05s steps(1) infinite;
+  }
+
+  /* Project page: the logo settles in with a slow float afterwards */
+  .project-hero__art {
+    animation:
+      showcase-visual 0.8s var(--ease) both,
+      gentle-float 7s ease-in-out 1s infinite;
+  }
+
+  /* Page changes: the old page eases out upwards, the new one rises in */
+  ::view-transition-old(root) {
+    animation: page-out 0.32s var(--ease) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 0.45s var(--ease) both;
+  }
+
+  /* Theme change: the new colours spread from the button in a circle */
+  :root[data-transition='theme']::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-transition='theme']::view-transition-new(root) {
+    animation: theme-reveal 0.7s var(--ease) both;
+  }
+
+  /* Language change: a soft crossfade */
+  :root[data-transition='lang']::view-transition-old(root) {
+    animation: fade-out 0.25s ease both;
+  }
+
+  :root[data-transition='lang']::view-transition-new(root) {
+    animation: fade-in-plain 0.35s ease both;
+  }
+}
+
+.code__caret {
+  display: inline-block;
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes code-line {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes gentle-float {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in-plain {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Pointer effects (set up by usePointerFX, mouse and trackpad only) ---------- */
+
+/* Buttons drift back smoothly after leaning towards the pointer */
+.btn,
+.round-btn,
+.chip-btn,
+.lang-btn,
+.theme-btn {
+  transition-property: transform, box-shadow, border-color, color, background-color, translate;
+  transition-duration: var(--fast), var(--medium), var(--fast), var(--fast), var(--fast), 0.45s;
+  transition-timing-function: var(--ease);
+}
+
+/* A soft light under the pointer, only on cards with a rounded shape of their own and
+   only with a mouse or trackpad, so a held finger never leaves it showing */
+.skill-card,
+.editor {
+  position: relative;
+}
+
+.skill-card::after,
+.editor::after,
+.showcase__tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--blue) 16%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-card:hover::after,
+  .editor:hover::after,
+  .showcase__tab:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Switching projects turns the artwork in from the side, in 3D */
+  .showcase__stage .showcase__visual {
+    animation-name: showcase-turn;
+    animation-duration: 0.9s;
+  }
+
+  /* Scenes that move with the scroll itself */
+  @supports (animation-timeline: view()) {
+    /* The project stage comes forward as it rises into view */
+    .showcase {
+      animation: stage-forward linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    /* Skill rows slide in from alternate sides */
+    .skill-card {
+      animation: from-start linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .skill-card:nth-child(even) {
+      animation-name: from-end;
+    }
+
+    /* The process line draws itself as the steps rise into view, and is whole by the
+       time they reach the lower third of the screen */
+    .process__line[data-reveal='draw'] {
+      transform: none;
+      transition: none;
+      animation: line-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 30%;
+    }
+
+    /* The About photo turns upright as it arrives */
+    .print {
+      animation: print-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes showcase-turn {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(calc(var(--dir) * -28deg)) translateX(calc(var(--dir) * 60px)) scale(0.9);
+  }
+}
+
+@keyframes stage-forward {
+  from {
+    opacity: 0.3;
+    scale: 0.9;
+  }
+}
+
+@keyframes from-start {
+  from {
+    opacity: 0;
+    translate: -60px 0;
+  }
+}
+
+@keyframes from-end {
+  from {
+    opacity: 0;
+    translate: 60px 0;
+  }
+}
+
+:root[dir='rtl'] .skill-card {
+  animation-name: from-end;
+}
+
+:root[dir='rtl'] .skill-card:nth-child(even) {
+  animation-name: from-start;
+}
+
+@keyframes line-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes print-arrive {
+  from {
+    opacity: 0;
+    rotate: -8deg;
+    scale: 0.85;
+  }
+}
+
+/* The About photo leans towards the pointer, like the hero's */
+.print__stack {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease);
+}

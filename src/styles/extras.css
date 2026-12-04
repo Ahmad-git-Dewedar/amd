@@ -1,0 +1,239 @@
+/* Services, process, more generous spacing, and the quiet motion
+   that keeps the page alive between scrolls. All movement stops with reduced motion */
+
+/* ---------- Spacing: taller sections throughout ---------- */
+
+.section {
+  padding-block: clamp(110px, 14vw, 200px);
+}
+
+.section-head {
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+
+/* ---------- Ambient light behind the whole page ---------- */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(30vmax 30vmax at 20% 30%, var(--blue-soft), transparent 70%),
+    radial-gradient(26vmax 26vmax at 80% 70%, color-mix(in srgb, var(--blue) 8%, transparent), transparent 70%);
+}
+
+/* ---------- Brand: the name with a live blue dot ---------- */
+
+.brand::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 0 var(--blue-glow);
+}
+
+/* ---------- Process ---------- */
+
+.process {
+  background: var(--bg-soft);
+}
+
+.process__track {
+  --step-gap: clamp(20px, 3vw, 40px);
+  position: relative;
+}
+
+/* The line that joins the steps, from the middle of the first circle to the middle of
+   the last, with a light that keeps travelling along it */
+.process__line {
+  position: absolute;
+  top: 27px;
+  inset-inline-start: 28px;
+  inset-inline-end: calc((100% - 3 * var(--step-gap)) / 4 - 28px);
+  height: 1px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.process__line::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  transform: translateX(-100%);
+}
+
+.process__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--step-gap);
+}
+
+.step {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.step__dot {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--blue);
+  transition:
+    background-color var(--medium) var(--ease),
+    color var(--medium) var(--ease),
+    border-color var(--medium) var(--ease),
+    box-shadow var(--slow) var(--ease),
+    scale var(--medium) var(--ease);
+}
+
+.step__title {
+  font-size: 1.3rem;
+  transition: color var(--medium) var(--ease);
+}
+
+/* With a mouse, a step lights up: its circle fills blue and a soft ring spreads around
+   it. Touch screens only get a short press, so a held finger leaves nothing behind */
+@media (hover: hover) {
+  .step:hover .step__dot {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--on-blue);
+    box-shadow: 0 0 0 8px var(--blue-soft);
+  }
+
+  .step:hover .step__title {
+    color: var(--blue);
+  }
+}
+
+.step:active .step__dot {
+  scale: 0.94;
+}
+
+.step__body {
+  color: var(--ink-2);
+}
+
+/* ---------- Motion that runs without scrolling ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: aurora 26s ease-in-out infinite alternate;
+  }
+
+  .brand::after,
+  .eyebrow__dot {
+    animation: pulse 2.6s ease-out infinite;
+  }
+
+  .process__line::after {
+    animation: travel 4.5s var(--ease-in-out) infinite;
+  }
+
+  :root[dir='rtl'] .process__line::after {
+    animation-direction: reverse;
+  }
+
+  /* A sheen that crosses the main button every few seconds */
+  .btn--primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    animation: btn-sheen 4.5s var(--ease-in-out) 2s infinite;
+    pointer-events: none;
+  }
+
+  .contact__panel::before {
+    animation: drift-slow 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(6vmax, -4vmax, 0);
+  }
+  100% {
+    transform: translate3d(-5vmax, 5vmax, 0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--blue-glow);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-40%, 60%) scale(1.2);
+  }
+}
+
+@keyframes drift-slow {
+  to {
+    transform: translate(-4%, 3%);
+  }
+}
+
+@keyframes travel {
+  to {
+    transform: translateX(560%);
+  }
+}
+
+@keyframes btn-sheen {
+  0% {
+    background-position: 150% 0;
+  }
+  40%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 900px) {
+
+  .process__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 48px;
+  }
+
+  .process__line {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .process__steps {
+    grid-template-columns: 1fr;
+  }
+}
